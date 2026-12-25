@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Herrera's Premier Headlight Care - Chat Assistant</title>
+<meta name="description" content="Mobile headlight restoration around Baton Rouge, Louisiana. Chat to request a quote.">
+<style>
+  :root{
+    --navy:#0b1626;
+    --navy-2:#12233d;
+    --navy-3:#1a3050;
+    --amber:#f5b301;
+    --amber-soft:#ffd34d;
+    --ink:#f4f6fa;
+    --muted:#a9b6c8;
+    --line:rgba(255,255,255,.12);
+    --card:#ffffff;
+    --card-ink:#14213a;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(900px 500px at 50% -10%,#1d3a63 0%,var(--navy) 55%);
+    color:var(--ink);
+    display:flex;justify-content:center;
+  }
+  .app{
+    width:100%;max-width:480px;height:100dvh;
+    display:flex;flex-direction:column;
+    background:linear-gradient(180deg,var(--navy-2),var(--navy));
+    border-left:1px solid var(--line);border-right:1px solid var(--line);
+  }
+  header{
+    padding:16px 18px 14px;
+    border-bottom:1px solid var(--line);
+    background:rgba(11,22,38,.85);
+    backdrop-filter:blur(8px);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .lamp{
+    width:44px;height:44px;flex:0 0 44px;border-radius:12px;
+    background:linear-gradient(145deg,var(--amber-soft),var(--amber));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 24px rgba(245,179,1,.45);
+  }
+  .lamp svg{width:26px;height:26px}
+  h1{font-size:17px;line-height:1.25;letter-spacing:.2px}
+  .sub{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
+  .status{display:flex;align-items:center;gap:6px;font-size:12px;color:#8fe3a8;margin-top:8px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#3ddc74;box-shadow:0 0 8px rgba(61,220,116,.8)}
+  #chat{
+    flex:1;overflow-y:auto;padding:18px 14px 10px;
+    display:flex;flex-direction:column;gap:10px;
+    scroll-behavior:smooth;
+  }
+  .msg{
+    max-width:86%;padding:11px 14px;border-radius:var(--radius);
+    font-size:15px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;
+    animation:in .25s ease both;
+  }
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .bot{background:var(--navy-3);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+  .user{background:linear-gradient(145deg,var(--amber-soft),var(--amber));color:#241a00;border-bottom-right-radius:6px;align-self:flex-end;font-weight:550}
+  .typing{display:flex;gap:5px;align-items:center;padding:14px}
+  .typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.1s infinite}
+  .typing span:nth-child(2){animation-delay:.18s}
+  .typing span:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  #quick{
+    display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px 10px;
+  }
+  #quick:empty{padding:0}
+  .chip{
+    border:1px solid rgba(245,179,1,.65);color:var(--amber-soft);
+    background:rgba(245,179,1,.08);
+    padding:9px 14px;border-radius:999px;font-size:14px;cursor:pointer;
+    font-family:inherit;transition:background .15s,color .15s;
+  }
+  .chip:hover,.chip:focus-visible{background:var(--amber);color:#241a00;outline:none}
+  .lead-card{
+    align-self:stretch;background:var(--card);color:var(--card-ink);
+    border-radius:var(--radius);padding:16px 18px;
+    box-shadow:0 12px 32px rgba(0,0,0,.35);
+    animation:in .3s ease both;
+  }
+  .lead-card .tag{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;color:#8a6400;background:#fff3cf;
+    padding:4px 9px;border-radius:999px;margin-bottom:10px;
+  }
+  .lead-card h2{font-size:16px;margin-bottom:10px}
+  .lead-card dl{display:grid;grid-template-columns:118px 1fr;gap:7px 12px;font-size:14px;line-height:1.45}
+  .lead-card dt{color:#5b6b84;font-weight:600}
+  .lead-card dd{font-weight:550;word-wrap:break-word}
+  .lead-card .note{margin-top:12px;padding-top:11px;border-top:1px solid #e6ebf2;font-size:13px;color:#5b6b84;line-height:1.5}
+  form{
+    display:flex;gap:9px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);background:rgba(11,22,38,.9);
+  }
+  #input{
+    flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;
+    background:var(--navy-3);color:var(--ink);
+    padding:13px 17px;font-size:16px;font-family:inherit;outline:none;
+  }
+  #input:focus{border-color:var(--amber)}
+  #input::placeholder{color:var(--muted)}
+  #send{
+    flex:0 0 auto;border:none;border-radius:999px;cursor:pointer;
+    background:linear-gradient(145deg,var(--amber-soft),var(--amber));
+    color:#241a00;font-weight:700;font-size:15px;padding:0 20px;font-family:inherit;
+  }
+  #send:disabled{opacity:.45;cursor:default}
+  .restart{
+    align-self:center;background:none;border:none;color:var(--muted);
+    font-size:13px;text-decoration:underline;cursor:pointer;padding:6px;font-family:inherit;
+  }
+  .restart:hover{color:var(--amber-soft)}
+  @media (min-width:560px){
+    .app{height:min(100dvh,860px);margin:auto 0;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+    body{align-items:center;padding:18px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="lamp" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#241a00" stroke-width="2" stroke-linecap="round">
+          <path d="M4 5v14c5 0 9-3.1 9-7S9 5 4 5z" fill="#241a00" stroke="none"/>
+          <path d="M16 8l4-2M17 12h4M16 16l4 2"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Herrera's Premier Headlight Care</h1>
+        <p class="sub">Mobile headlight restoration, Baton Rouge and nearby</p>
+      </div>
+    </div>
+    <p class="status"><span class="dot"></span> Assistant online, replies right away</p>
+  </header>
+
+  <main id="chat" aria-live="polite"></main>
+  <div id="quick"></div>
+
+  <form id="form" autocomplete="off">
+    <input id="input" type="text" placeholder="Type your message" aria-label="Type your message">
+    <button id="send" type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+"use strict";
+
+/* Herrera's Premier Headlight Care - scripted quote assistant (demo)
+   No backend, no API keys. Pricing is quote on request only.
+   Lead delivery by text is wired up at go-live, once William
+   confirms the number the lead summary should be texted to. */
+
+var chatEl = document.getElementById("chat");
+var quickEl = document.getElementById("quick");
+var formEl = document.getElementById("form");
+var inputEl = document.getElementById("input");
+var sendEl = document.getElementById("send");
+
+var NEARBY = [
+  "baton rouge", "plaquemine", "port allen", "brusly", "addis",
+  "gonzales", "denham springs", "zachary", "baker", "central",
+  "prairieville"
+];
+/* ZIPs in and around Baton Rouge, used only as a rough area check. */
+var NEARBY_ZIPS = [
+  "707", "708", "70390", "70719", "70767", "70764", "70737",
+  "70726", "70791", "70714", "70739", "70769"
+];
+
+var lead = {};
+var step = "start";
+var busy = false;
+
+function scrollDown() {
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function addMsg(text, who) {
+  var div = document.createElement("div");
+  div.className = "msg " + who;
+  div.textContent = text;
+  chatEl.appendChild(div);
+  scrollDown();
+  return div;
+}
+
+function setQuick(options) {
+  quickEl.innerHTML = "";
+  (options || []).forEach(function (label) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip";
+    btn.textContent = label;
+    btn.addEventListener("click", function () {
+      if (busy) return;
+      handleUser(label);
+    });
+    quickEl.appendChild(btn);
+  });
+  scrollDown();
+}
+
+function botSay(text, quickOptions, delay) {
+  busy = true;
+  sendEl.disabled = true;
+  setQuick([]);
+  var typing = document.createElement("div");
+  typing.className = "msg bot typing";
+  typing.innerHTML = "<span></span><span></span><span></span>";
+  chatEl.appendChild(typing);
+  scrollDown();
+  window.setTimeout(function () {
+    typing.remove();
+    addMsg(text, "bot");
+    busy = false;
+    sendEl.disabled = false;
+    setQuick(quickOptions || []);
+    inputEl.focus();
+  }, delay || 650);
+}
+
+function statedMiles(place) {
+  var m = place.toLowerCase().match(/(\d+(?:\.\d+)?)\s*(?:miles?|mi)\b/);
+  return m ? parseFloat(m[1]) : null;
+}
+
+function isNearby(place) {
+  var miles = statedMiles(place);
+  if (miles !== null) return miles <= 20;
+  var p = place.toLowerCase();
+  for (var i = 0; i < NEARBY.length; i++) {
+    if (p.indexOf(NEARBY[i]) !== -1) return true;
+  }
+  var zip = p.match(/\b\d{5}\b/);
+  if (zip) {
+    for (var j = 0; j < NEARBY_ZIPS.length; j++) {
+      if (zip[0].indexOf(NEARBY_ZIPS[j]) === 0) return true;
+    }
+    return false;
+  }
+  return null;
+}
+
+function faqAnswer(text) {
+  var t = text.toLowerCase();
+  if (/\b(price|prices|cost|how much|charge|quote|fee)\b/.test(t)) {
+    return "Pricing is quote on request, so there is no flat price I can give you here. " +
+      "Once I have your vehicle and headlight details, William will text you a quote for your exact job before anything is booked.";
+  }
+  if (/how long|duration|take(s)? (long|time)|minutes|hours/.test(t)) {
+    return "The time depends on the condition of the headlights, so William will confirm that with your quote. " +
+      "It is done at your location, so you do not need to drop the vehicle off anywhere.";
+  }
+  if (/where|area|location|travel|come to|mobile|driveway|radius|serve/.test(t)) {
+    return "This is a fully mobile service. William comes to your driveway, workplace, or dealership lot " +
+      "within about a 20 mile radius of Baton Rouge, Louisiana.";
+  }
+  if (/book|appointment|schedule|when can/.test(t)) {
+    return "I can take your details right here and William will text you to confirm a day and time that works for you.";
+  }
+  return null;
+}
+
+var QUESTIONS = {
+  need: {
+    text: "What do you need help with?",
+    quick: ["My own vehicle", "Dealership", "Fleet vehicles"]
+  },
+  vehicle: {
+    text: "What is the vehicle? Year, make, and model is perfect, for example 2018 Honda Accord.",
+    quick: []
+  },
+  condition: {
+    text: "How do the headlights look right now?",
+    quick: ["Cloudy or yellowed", "Scratched", "One headlight only", "Both headlights"]
+  },
+  location: {
+    text: "Where would the work be done? Your town or ZIP code is enough for now. William covers about a 20 mile radius around Baton Rouge.",
+    quick: []
+  },
+  when: {
+    text: "When would you like it done? A preferred day and rough time helps William plan his route.",
+    quick: ["As soon as possible", "Tomorrow", "This week", "Next week"]
+  },
+  name: {
+    text: "Almost done. What name should William put on the quote?",
+    quick: []
+  },
+  phone: {
+    text: "And the best mobile number for William to text your quote to?",
+    quick: []
+  }
+};
+
+function ask(stepName, prefix) {
+  step = stepName;
+  var q = QUESTIONS[stepName];
+  botSay((prefix ? prefix + "\n\n" : "") + q.text, q.quick);
+}
+
+function finish() {
+  step = "done";
+  setQuick([]);
+  busy = true;
+  sendEl.disabled = true;
+  var typing = document.createElement("div");
+  typing.className = "msg bot typing";
+  typing.innerHTML = "<span></span><span></span><span></span>";
+  chatEl.appendChild(typing);
+  scrollDown();
+
+  window.setTimeout(function () {
+    typing.remove();
+
+    var card = document.createElement("section");
+    card.className = "lead-card";
+    card.setAttribute("aria-label", "Lead summary");
+
+    var rows = [
+      ["Name", lead.name],
+      ["Mobile", lead.phone],
+      ["Needs", lead.need],
+      ["Vehicle", lead.vehicle],
+      ["Headlights", lead.condition],
+      ["Location", lead.location + (lead.areaFlag ? " (outside usual area, please confirm)" : "")],
+      ["Preferred", lead.when]
+    ];
+
+    var html = '<span class="tag">New lead</span>' +
+      "<h2>Text to William: quote request</h2><dl>";
+    rows.forEach(function (row) {
+      html += "<dt></dt><dd></dd>";
+    });
+    html += "</dl>" +
+      '<p class="note">This is exactly the summary William receives by text. ' +
+      "He then texts the customer a quote and confirms the appointment.</p>";
+    card.innerHTML = html;
+
+    var dts = card.querySelectorAll("dt");
+    var dds = card.querySelectorAll("dd");
+    rows.forEach(function (row, i) {
+      dts[i].textContent = row[0];
+      dds[i].textContent = row[1];
+    });
+
+    chatEl.appendChild(card);
+    scrollDown();
+
+    busy = false;
+    sendEl.disabled = false;
+
+    var firstName = (lead.name || "").split(" ")[0];
+    botSay(
+      "Thanks" + (firstName ? ", " + firstName : "") + ". Your request is in.\n\n" +
+      "William will text you at " + lead.phone + " with your quote and to confirm a time. " +
+      "No need to bring the vehicle anywhere, he comes to you." +
+      (lead.areaFlag
+        ? "\n\nOne note: your location looks a little outside the usual 20 mile area, so William will confirm coverage in that text."
+        : ""),
+      []
+    );
+
+    var again = document.createElement("button");
+    again.type = "button";
+    again.className = "restart";
+    again.textContent = "Start a new request";
+    again.addEventListener("click", function () { window.location.reload(); });
+    chatEl.appendChild(again);
+    scrollDown();
+  }, 800);
+}
+
+function handleUser(raw) {
+  var text = (raw || "").trim();
+  if (!text || busy) return;
+  addMsg(text, "user");
+  setQuick([]);
+  inputEl.value = "";
+
+  if (step === "done") {
+    botSay("Your request is already with William. If anything changes, just reply to his text when it arrives. " +
+      "For a new vehicle, tap Start a new request above.", []);
+    return;
+  }
+
+  /* Answer a common question, then return to the current step.
+     Skipped on free-text steps where the words could be real data,
+     such as a town name, a vehicle, a name, or a phone number. */
+  var faqSteps = { need: true, condition: true, when: true };
+  if (faqSteps[step]) {
+    var answer = faqAnswer(text);
+    var isQuickPick = (QUESTIONS[step].quick || []).indexOf(text) !== -1;
+    if (answer && !isQuickPick) {
+      var current = step;
+      botSay(answer, []);
+      window.setTimeout(function () { ask(current); }, 900);
+      return;
+    }
+  }
+
+  if (step === "need") {
+    lead.need = text;
+    ask("vehicle", "Got it.");
+  } else if (step === "vehicle") {
+    lead.vehicle = text;
+    ask("condition", "Thanks, " + text + " noted.");
+  } else if (step === "condition") {
+    lead.condition = text;
+    ask("location");
+  } else if (step === "location") {
+    var near = isNearby(text);
+    if (near === null && !lead.locationAskedAgain) {
+      lead.locationAskedAgain = true;
+      botSay("Thanks. Could you give me your town or ZIP code, or tell me roughly how many miles you are from Baton Rouge?", []);
+      return;
+    }
+    lead.location = text;
+    lead.areaFlag = near !== true;
+    if (lead.areaFlag) {
+      ask("when", "Thanks. That looks a little outside William's usual 20 mile radius around Baton Rouge, " +
+        "so he will confirm coverage when he texts you. Let us finish your request either way.");
+    } else {
+      ask("when", "Perfect, that is inside the service area.");
+    }
+  } else if (step === "when") {
+    if (statedMiles(text) !== null && !/tomorrow|week|today|morning|afternoon|evening|asap|soon/i.test(text)) {
+      lead.location = text;
+      lead.areaFlag = !isNearby(text);
+      ask("when", lead.areaFlag
+        ? "Got it, location updated. That is a little outside the usual area, so William will confirm coverage."
+        : "Got it, location updated. That is inside the service area.");
+      return;
+    }
+    lead.when = text;
+    ask("name");
+  } else if (step === "name") {
+    lead.name = text;
+    ask("phone", "Thanks, " + text.split(" ")[0] + ".");
+  } else if (step === "phone") {
+    var digits = text.replace(/\D/g, "");
+    if (digits.length < 10) {
+      botSay("That number looks a little short. Could you check it and send the full 10 digit mobile number?", []);
+      return;
+    }
+    lead.phone = text;
+    finish();
+  }
+}
+
+formEl.addEventListener("submit", function (event) {
+  event.preventDefault();
+  handleUser(inputEl.value);
+});
+
+/* Opening greeting */
+step = "need";
+botSay(
+  "Hi, thanks for reaching out to Herrera's Premier Headlight Care.\n\n" +
+  "I am William's assistant. He restores cloudy, yellowed, and scratched headlights " +
+  "as a mobile service, right in your driveway or on a dealership lot around Baton Rouge.\n\n" +
+  QUESTIONS.need.text,
+  QUESTIONS.need.quick,
+  500
+);
+</script>
+</body>
+</html>
